@@ -35,8 +35,11 @@ public class DarkerSky implements ClientModInitializer {
 		return darkness;
 	}
 
-	/** 明るさ係数を 0.0〜1.0 にクランプして設定します。 */
+	/** 明るさ係数を 0.0〜1.0 にクランプして設定します。NaN や無限大は無視します。 */
 	public static void setDarkness(float value) {
+		if (!Float.isFinite(value)) {
+			return;
+		}
 		darkness = Math.max(0.0F, Math.min(1.0F, value));
 	}
 
@@ -52,10 +55,13 @@ public class DarkerSky implements ClientModInitializer {
 	 */
 	public static int darken(int argb) {
 		float d = darkness;
+		if (d >= 1.0F) {
+			return argb;
+		}
 		int a = (argb >>> 24) & 0xFF;
-		int r = (int) (((argb >> 16) & 0xFF) * d);
-		int g = (int) (((argb >> 8) & 0xFF) * d);
-		int b = (int) ((argb & 0xFF) * d);
+		int r = Math.round(((argb >> 16) & 0xFF) * d);
+		int g = Math.round(((argb >> 8) & 0xFF) * d);
+		int b = Math.round((argb & 0xFF) * d);
 		return (a << 24) | (r << 16) | (g << 8) | b;
 	}
 }

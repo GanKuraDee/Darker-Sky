@@ -22,8 +22,8 @@ in Java darkens the clear color, the `FogColor` uniform, and terrain haze **all 
 - Stars, the sun, and the moon are drawn separately and are not darkened, so they become relatively more visible.
 - The relevant methods in `SkyRenderer` / `FogRenderer` / `LevelRenderer` have identical signatures in 26.1.x and 26.2, so the Mixins are shared between both versions.
 
-> Note: `computeFogColor` is also used to compute the fog color underwater and in the Nether/End,
-> so distant haze in those dimensions is slightly darkened too (a side effect of darkening the Overworld sky).
+> Note: `FogRendererMixin` only applies to Overworld-skybox atmospheric fog (`FogType.NONE`),
+> so underwater, lava, powdered snow, Nether, and End fog colors are left untouched.
 
 ## Adjusting the darkness (in-game)
 
