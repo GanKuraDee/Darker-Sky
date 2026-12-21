@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * チャットで {@code /darkersky} と入力されたら設定画面を開き、サーバーへは送信しません。
  *
- * <p>fabric-api を使わないクライアントコマンド実装です。{@code handleChatInput} は
- * 入力をサーバーへ送信するメソッドで、ここを HEAD でキャンセルすることで
- * 「未知のコマンド」エラーを防ぎます。チャット画面自体は呼び出し元
+ * <p>fabric-api を使わないクライアントコマンド実装です。{@code handleChatInput} の
+ * {@code sendCommand} 呼び出し直前でキャンセルすることで、チャット履歴には残しつつ
+ * サーバーへの送信と「未知のコマンド」エラーを防ぎます。チャット画面自体は呼び出し元
  * ({@code keyPressed}) が閉じるため、次のフレームで設定画面を開きます。</p>
  */
 @Mixin(ChatScreen.class)

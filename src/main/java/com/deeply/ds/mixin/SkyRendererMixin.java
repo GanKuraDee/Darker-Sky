@@ -24,7 +24,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  */
 @Mixin(SkyRenderer.class)
 public class SkyRendererMixin {
-	@ModifyVariable(method = "renderSkyDisc", at = @At("HEAD"), argsOnly = true, index = 2)
+	@ModifyVariable(
+		method = "renderSkyDisc(Lcom/mojang/renderpearl/api/commands/RenderPass;Lorg/joml/Vector3fc;)V",
+		at = @At("HEAD"),
+		argsOnly = true,
+		index = 2
+	)
 	private Vector3fc darkerSky$darkenSkyColor(Vector3fc skyColor) {
 		return DarkerSky.darken(skyColor);
 	}
