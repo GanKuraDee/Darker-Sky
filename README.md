@@ -1,6 +1,6 @@
-# Darker Sky (26.3)
+# Darker Sky (26.4.x)
 
-A client-side Fabric mod that darkens the sky. Targets Minecraft **26.3**.
+A client-side Fabric mod that darkens the sky. Targets Minecraft **26.4.x** (developed against 26.4.1).
 
 ## How it works
 
@@ -20,10 +20,10 @@ in Java darkens the clear color, the `FogColor` uniform, and terrain haze **all 
 - The sky dome and the fog color are darkened by the same factor, so the sky is uniformly darker from zenith to horizon.
 - Nearby blocks, entities, and light sources (torches, etc.) are not affected.
 - Stars, the sun, and the moon are drawn separately and are not darkened, so they become relatively more visible.
-- In 26.3 the sky disc is drawn through a `RenderPass` and its color comes from `SkyRenderState#skyColor` as a `Vector3fc`, so `SkyRendererMixin` differs from the 26.1.x / 26.2 builds (which modified an ARGB `int`). `FogRendererMixin`, `ChatScreenMixin`, and `ClientPacketListenerMixin` are unchanged from 26.2.
+- In 26.4.x the sky disc and fog rendering match 26.3 (`RenderPass` + `Vector3fc` for `SkyRenderer#renderSkyDisc`), while `Camera#getFluidInCamera()` was renamed to `Camera#getFogType()`, `Screen#extractBackground` takes only `GuiGraphicsExtractor`, and client command suggestions moved to `ClientCommonPacketListenerImpl#handleCommands` + `SuggestionBox`.
 
-> Note: `computeFogColor` is also used to compute the fog color underwater and in the Nether/End,
-> so distant haze in those dimensions is slightly darkened too (a side effect of darkening the Overworld sky).
+> Note: `FogRendererMixin` only applies to Overworld-skybox atmospheric fog (`FogType.NONE`),
+> so underwater, lava, powdered snow, Nether, and End fog colors are left untouched.
 
 ## Adjusting the darkness (in-game)
 
@@ -45,7 +45,7 @@ If [Mod Menu](https://modrinth.com/mod/modmenu) is installed, click the config b
 the mod list). This integration is optional: Mod Menu is a `compileOnly` dependency and the
 `modmenu` entrypoint is only invoked when Mod Menu is present, so the mod works fine without it.
 
-Built against the Mod Menu **20.0.1** API (`compileOnly`); use the Mod Menu build that matches Minecraft 26.3 at runtime.
+Built against the Mod Menu **22.0.0-rc.3** API (`compileOnly`); use the Mod Menu build that matches Minecraft 26.4.x at runtime.
 
 ## Building
 

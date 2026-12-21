@@ -5,6 +5,8 @@ import com.deeply.ds.DarkerSky;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.material.FogType;
 
 import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code LevelRenderer} がフレームバッファをクリアする色（＝地平線に見える
  * 明るい帯）の<b>両方</b>の元になります。ここで RGB を DARKNESS 倍すれば、
  * その両方が同時に暗くなります。</p>
+ *
+ * <p>水中・溶岩・粉雪やネザー・エンドのフォグには影響させないよう、
+ * オーバーワールド型スカイボックスかつ大気中 ({@link FogType#NONE}) のときだけ適用します。</p>
  */
 @Mixin(FogRenderer.class)
 public class FogRendererMixin {
@@ -27,6 +32,13 @@ public class FogRendererMixin {
 	private void darkerSky$darkenFogColor(Camera camera, float partialTicks, ClientLevel level,
 			int renderDistance, float darkenWorldAmount, Vector4f dest, CallbackInfo ci) {
 		float d = DarkerSky.getDarkness();
+		if (d >= 1.0F) {
+			return;
+		}
+		if (camera.getFogType() != FogType.NONE
+				|| level.dimensionType().skybox() != DimensionType.Skybox.OVERWORLD) {
+			return;
+		}
 		dest.set(dest.x * d, dest.y * d, dest.z * d, dest.w);
 	}
 }

@@ -38,8 +38,11 @@ public class DarkerSky implements ClientModInitializer {
 		return darkness;
 	}
 
-	/** 明るさ係数を 0.0〜1.0 にクランプして設定します。 */
+	/** 明るさ係数を 0.0〜1.0 にクランプして設定します。NaN や無限大は無視します。 */
 	public static void setDarkness(float value) {
+		if (!Float.isFinite(value)) {
+			return;
+		}
 		darkness = Math.max(0.0F, Math.min(1.0F, value));
 	}
 
@@ -50,13 +53,17 @@ public class DarkerSky implements ClientModInitializer {
 	}
 
 	/**
-	 * 空ドームの基本色を現在の {@link #getDarkness()} 倍した新しいベクトルを返します。
+	 * 空ドームの基本色を現在の {@link #getDarkness()} 倍したベクトルを返します。
 	 *
 	 * <p>引数の {@code color} は {@code SkyRenderState} が保持しているインスタンスなので、
-	 * 破壊的に書き換えず必ず新しい {@link Vector3f} を返します。</p>
+	 * 変更が必要な場合は破壊的に書き換えず新しい {@link Vector3f} を返します。
+	 * バニラと同じ明るさ ({@code 1.0F}) のときはアロケーションを避けてそのまま返します。</p>
 	 */
-	public static Vector3f darken(Vector3fc color) {
+	public static Vector3fc darken(Vector3fc color) {
 		float d = darkness;
+		if (d >= 1.0F) {
+			return color;
+		}
 		return new Vector3f(color.x() * d, color.y() * d, color.z() * d);
 	}
 }
