@@ -15,6 +15,7 @@ import java.util.Properties;
 public final class DarkerSkyConfig {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("darker-sky.properties");
 	private static final String KEY = "darkness";
+	private static volatile float lastSavedDarkness = Float.NaN;
 
 	private DarkerSkyConfig() {
 	}
@@ -29,8 +30,14 @@ public final class DarkerSkyConfig {
 				}
 				String value = props.getProperty(KEY);
 				if (value != null) {
-					DarkerSky.setDarkness(Float.parseFloat(value.trim()));
+					float parsed = Float.parseFloat(value.trim());
+					if (Float.isFinite(parsed)) {
+						DarkerSky.setDarkness(parsed);
+					} else {
+						DarkerSky.LOGGER.warn("[Darker Sky] Invalid darkness value '{}' in config; using the default value", value);
+					}
 				}
+				lastSavedDarkness = DarkerSky.getDarkness();
 			} else {
 				save();
 			}
@@ -39,15 +46,24 @@ public final class DarkerSkyConfig {
 		}
 	}
 
+	/** 前回の読み込みまたは保存から値が変わっている場合のみファイルへ書き出します。 */
+	public static void saveIfChanged() {
+		if (Float.compare(DarkerSky.getDarkness(), lastSavedDarkness) != 0) {
+			save();
+		}
+	}
+
 	/** 現在の明るさ係数をファイルに書き出します。 */
 	public static void save() {
 		try {
 			Files.createDirectories(FILE.getParent());
+			float current = DarkerSky.getDarkness();
 			Properties props = new Properties();
-			props.setProperty(KEY, Float.toString(DarkerSky.getDarkness()));
+			props.setProperty(KEY, Float.toString(current));
 			try (OutputStream out = Files.newOutputStream(FILE)) {
 				props.store(out, "Darker Sky - darkness: 0.0=black .. 1.0=vanilla");
 			}
+			lastSavedDarkness = current;
 		} catch (Exception e) {
 			DarkerSky.LOGGER.warn("[Darker Sky] Failed to save config", e);
 		}

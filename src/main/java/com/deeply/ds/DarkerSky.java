@@ -1,29 +1,30 @@
 package com.deeply.ds;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.util.math.Vec3d;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
- * Darker Sky はクライアント専用の見た目 Mod です。
+ * Darker Sky (Ornithe 1.8.9) はクライアント専用の見た目 Mod です。
  *
  * <p>空の描画色を Java 側 (Mixin) で暗くします。暗さ係数 {@link #getDarkness()} は
  * 設定ファイル・設定画面 (<code>/darkersky</code>) から実行時に変更でき、
  * Mixin が毎フレームこの値を参照するため即座に反映されます。</p>
  *
  * <ul>
- *   <li>{@code SkyRenderer#renderSkyDisc(int)} … 空ドームの色</li>
- *   <li>{@code FogRenderer#computeFogColor(...)} … 大気フォグ色（= 地平線帯のクリア色）</li>
+ *   <li>{@code WorldRenderer#renderSky(float, int)} … 空ドームの色</li>
+ *   <li>{@code GameRenderer#setupClearColor(float)} … 大気フォグ色（= 地平線帯のクリア色）</li>
  * </ul>
  *
- * <p>{@code /darkersky} コマンドは fabric-api を使わず、
- * {@code ChatScreenMixin} がチャット入力を横取りして設定画面を開きます。</p>
+ * <p>{@code /darkersky} コマンドは OSL を使わず、
+ * {@code ScreenMixin} がチャット送信を横取りして設定画面を開きます。</p>
  */
 public class DarkerSky implements ClientModInitializer {
 	public static final String MOD_ID = "darker-sky";
 
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
 	/** 設定が無い場合の初期値。1.0=バニラ / 0.5=明るさ半分 / 0.0=真っ暗。 */
 	public static final float DEFAULT_DARKNESS = 0.5F;
@@ -35,8 +36,11 @@ public class DarkerSky implements ClientModInitializer {
 		return darkness;
 	}
 
-	/** 明るさ係数を 0.0〜1.0 にクランプして設定します。 */
+	/** 明るさ係数を 0.0〜1.0 にクランプして設定します。NaN や無限大は無視します。 */
 	public static void setDarkness(float value) {
+		if (!Float.isFinite(value)) {
+			return;
+		}
 		darkness = Math.max(0.0F, Math.min(1.0F, value));
 	}
 
@@ -47,15 +51,14 @@ public class DarkerSky implements ClientModInitializer {
 	}
 
 	/**
-	 * ARGB カラーの RGB を現在の {@link #getDarkness()} 倍します (アルファは維持)。
-	 * Minecraft のクラスに依存しない純粋なビット演算です。
+	 * RGB ベクトルを現在の {@link #getDarkness()} 倍した新しい {@link Vec3d} を返します。
+	 * バニラと同じ明るさ ({@code 1.0F}) のときはそのまま返します。
 	 */
-	public static int darken(int argb) {
+	public static Vec3d darken(Vec3d color) {
 		float d = darkness;
-		int a = (argb >>> 24) & 0xFF;
-		int r = (int) (((argb >> 16) & 0xFF) * d);
-		int g = (int) (((argb >> 8) & 0xFF) * d);
-		int b = (int) ((argb & 0xFF) * d);
-		return (a << 24) | (r << 16) | (g << 8) | b;
+		if (d >= 1.0F) {
+			return color;
+		}
+		return new Vec3d(color.x * d, color.y * d, color.z * d);
 	}
 }

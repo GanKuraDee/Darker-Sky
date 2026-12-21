@@ -1,12 +1,13 @@
 {
 	"required": true,
 	"package": "com.deeply.ds.mixin",
-	"compatibilityLevel": "JAVA_25",
+	"compatibilityLevel": "JAVA_8",
 	"client": [
 		"ChatScreenMixin",
-		"ClientPacketListenerMixin",
-		"FogRendererMixin",
-		"SkyRendererMixin"
+		"GameRendererMixin",
+		"MinecraftAccessor",
+		"ScreenMixin",
+		"WorldRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

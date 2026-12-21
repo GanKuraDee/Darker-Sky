@@ -52,15 +52,15 @@ The default is `0.5` (half brightness).
 
 | | |
 |---|---|
-| **Mod loader** | Fabric |
-| **Minecraft** | 26.1.x *(use the `26.1.x` build)* · 26.2 *(use the `26.2` build)* · 26.3 *(use the `26.3` build)* |
-| **Fabric API** | Not required |
+| **Mod loader** | Fabric (26.x) · Ornithe / Fabric (1.8.9) |
+| **Minecraft** | 1.8.9 *(use the `1.8.9` Ornithe build)* · 26.1.x *(use the `26.1.x` build)* · 26.2 *(use the `26.2` build)* · 26.3 *(use the `26.3` build)* · 26.4.x *(use the `26.4.x` build)* |
+| **Fabric API / OSL** | Not required |
 | **Mod Menu** | Optional — only for the config button in the mod list |
 
 ## ℹ️ Notes
 
-- The sky and the atmospheric fog share the same color, so distant fog/haze (including
-  underwater and the Nether/End) is dimmed a little too. Nearby terrain is unaffected.
+- Only affects Overworld-skybox atmospheric fog — underwater, lava, powdered snow, Nether,
+  and End fog colors are unaffected. Nearby terrain is also unaffected.
 - Multiplayer-friendly: it's a purely visual, client-side mod.
 
 ## 🔗 Links
@@ -93,5 +93,5 @@ The default is `0.5` (half brightness).
 4. 閉じると保存されます（`config/darker-sky.properties`、初期値 `0.5`）
 
 ### 対応環境
-- **Minecraft 26.1.x**（`26.1.x` ビルド）/ **26.2**（`26.2` ビルド）/ **26.3**（`26.3` ビルド）、Fabric Loader
-- Fabric API 不要 / Mod Menu 任意
+- **Minecraft 1.8.9**（`1.8.9` Ornithe ビルド）/ **26.1.x**（`26.1.x` ビルド）/ **26.2**（`26.2` ビルド）/ **26.3**（`26.3` ビルド）/ **26.4.x**（`26.4.x` ビルド）、Fabric Loader
+- Fabric API / OSL 不要 / Mod Menu 任意

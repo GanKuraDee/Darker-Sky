@@ -1,20 +1,15 @@
 package com.deeply.ds.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.language.Language;
 
 /**
  * 設定画面の文言を組み立てます。
  *
- * <p>Mod の {@code assets/} 以下の言語ファイルを読み込むのは Fabric API の
- * fabric-resource-loader であり、この Mod は Fabric API を必須にしていません。
- * そのため Fabric API が無い環境では翻訳キーが解決されず、画面に
- * {@code darker-sky.title} のような生のキーが表示されてしまいます。</p>
- *
- * <p>そこで、翻訳が読み込まれている場合は通常どおり {@link Component#translatable}
- * を使い（リソースパックによる上書きも効きます）、読み込まれていない場合は
- * Java 側に持つ文言へフォールバックします。</p>
+ * <p>OSL (Ornithe Standard Libraries) を必須にしていないため、Mod 内の {@code .lang}
+ * ファイルが読み込まれていない環境でも生の翻訳キーが出ないよう、
+ * {@link I18n#translate} で翻訳が見つからない場合は英語/日本語の組み込み文言へフォールバックします。</p>
  */
 public final class DarkerSkyText {
 	private static final String KEY_TITLE = "darker-sky.title";
@@ -24,20 +19,21 @@ public final class DarkerSkyText {
 	}
 
 	/** 画面タイトル。 */
-	public static Component title() {
+	public static String title() {
 		return of(KEY_TITLE, "Darker Sky", "Darker Sky");
 	}
 
 	/** スライダーのラベル。{@code value} は "50%" のような表示用の文字列。 */
-	public static Component brightness(String value) {
+	public static String brightness(String value) {
 		return of(KEY_BRIGHTNESS, "Sky Brightness: " + value, "空の明るさ: " + value, value);
 	}
 
-	private static Component of(String key, String en, String ja, Object... args) {
-		if (Language.getInstance().has(key)) {
-			return Component.translatable(key, args);
+	private static String of(String key, String en, String ja, Object... args) {
+		String translated = I18n.translate(key, args);
+		if (translated != null && !translated.equals(key)) {
+			return translated;
 		}
-		return Component.literal(isJapanese() ? ja : en);
+		return isJapanese() ? ja : en;
 	}
 
 	/** 現在選択中の言語が日本語か。ゲーム起動直後など判定できない場合は英語扱い。 */
@@ -46,7 +42,11 @@ public final class DarkerSkyText {
 		if (client == null || client.getLanguageManager() == null) {
 			return false;
 		}
-		String code = client.getLanguageManager().getSelected();
-		return code != null && code.startsWith("ja");
+		Language lang = client.getLanguageManager().getLanguage();
+		if (lang == null) {
+			return false;
+		}
+		String code = lang.getCode();
+		return code != null && code.toLowerCase(java.util.Locale.ROOT).startsWith("ja");
 	}
 }
